@@ -11,20 +11,19 @@ This plugin allows you to use [Certbot](https://certbot.eff.org/) with the [Tech
 
 ## Installation for Ubuntu 24/26 LTS
 
-### Standard Installation via APT
-
-```bash
-pip install certbot-dns-technitium
-```
-
-### Debian/Ubuntu (PEP 668)
+### Debian/Ubuntu via APT
 
 **System-wide Installation**
 
 Use this only if Certbot is already installed system-wide (via `apt install certbot`) and you want to add the plugin to the same environment:
 
 ```bash
-sudo apt install certbot
+sudo apt install certbot -y
+sudo apt install python3-pip -y
+sudo apt install python3.14-venv -y
+
+sudo python3 -m venv /opt/certbot-dns-technitium
+source /opt/certbot-dns-technitium/bin/activate
 sudo pip install certbot-dns-technitium --break-system-packages
 ```
 
@@ -41,6 +40,10 @@ sudo pip install certbot-dns-technitium --break-system-packages
 
 Create a credentials file (e.g., `/etc/letsencrypt/technitium.ini`) with your Technitium DNS Server API credentials:
 
+```bash
+sudo nano /etc/letsencrypt/technitium.ini
+````
+
 ```ini
 dns_technitium_api_url = http://localhost:5380
 dns_technitium_api_token = your-api-token-here
@@ -53,7 +56,7 @@ dns_technitium_api_token = your-api-token-here
 **Security Note:** Make sure to set appropriate file permissions on the credentials file:
 
 ```bash
-chmod 600 /etc/letsencrypt/technitium.ini
+sudo chmod 600 /etc/letsencrypt/technitium.ini
 ```
 
 ## Usage
@@ -63,23 +66,10 @@ chmod 600 /etc/letsencrypt/technitium.ini
 To obtain a certificate for a domain:
 
 ```bash
-certbot certonly \
+sudo certbot certonly \
   --authenticator dns-technitium \
   --dns-technitium-credentials /etc/letsencrypt/technitium.ini \
-  -d example.com \
-  -d *.example.com
-```
-
-### Wildcard Certificates
-
-This plugin supports wildcard certificates:
-
-```bash
-certbot certonly \
-  --authenticator dns-technitium \
-  --dns-technitium-credentials /etc/letsencrypt/technitium.ini \
-  -d example.com \
-  -d *.example.com
+  -d server.example.com
 ```
 
 ### Automatic Renewal
